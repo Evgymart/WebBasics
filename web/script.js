@@ -1,11 +1,13 @@
 function loadStudents() {
     const grade = document.getElementById('filterGrade').value;
     const sort = document.getElementById('sortBy').value;
-    
+    const searchName = document.getElementById('searchName').value;
+
     let url = 'students.php?';
     const params = [];
     if (grade) params.push('grade=' + grade);
     if (sort) params.push('sort=' + sort);
+    if (searchName) params.push('name=' + encodeURIComponent(searchName));
     url += params.join('&');
     
     fetch(url)
@@ -45,3 +47,8 @@ document.getElementById('reloadBtn').addEventListener('click', loadStudents);
 // Reload when select changes
 document.getElementById('filterGrade').addEventListener('change', loadStudents);
 document.getElementById('sortBy').addEventListener('change', loadStudents);
+
+// Search on enter key
+document.getElementById('searchName').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') loadStudents();
+});

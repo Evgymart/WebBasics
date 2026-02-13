@@ -31,11 +31,15 @@ h1 {
     flex-wrap: wrap;
 }
 
-select, button {
+select, button, input {
     padding: 8px 12px;
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 14px;
+}
+
+input {
+    flex-grow: 1;
 }
 
 button {

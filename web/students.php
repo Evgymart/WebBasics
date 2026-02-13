@@ -24,6 +24,13 @@ if (!empty($_GET['grade'])) {
     $where[] = "grade = $grade";
 }
 
+
+if (!empty($_GET['name'])) {
+    $name = $_GET['name'];
+    $name = str_replace(['%', '_'], ['\%', '\_'], $name);
+    $where[] = "name LIKE '%$name%'";
+}
+
 // Sort
 if (!empty($_GET['sort'])) {
     switch ($_GET['sort']) {
