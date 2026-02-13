@@ -1,17 +1,12 @@
 <?php
 
-// Database connection
+// Database connection - VULNERABLE
 $host = 'postgres';
 $db   = 'database';
 $user = 'user';
 $pass = 'password';
 
-try {
-    $conn = new PDO("pgsql:host=$host;dbname=$db", $user, $pass);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch(PDOException $e) {
-    die(json_encode(['error' => 'Connection failed']));
-}
+$conn = new PDO("pgsql:host=$host;dbname=$db", $user, $pass);
 
 // Build SQL query
 $sql = "SELECT id, name, grade, gpa FROM students";
@@ -24,10 +19,9 @@ if (!empty($_GET['grade'])) {
     $where[] = "grade = $grade";
 }
 
-
+// VULNERABLE - No escaping, direct string interpolation
 if (!empty($_GET['name'])) {
     $name = $_GET['name'];
-    $name = str_replace(['%', '_'], ['\%', '\_'], $name);
     $where[] = "name LIKE '%$name%'";
 }
 
@@ -49,8 +43,11 @@ if (!empty($where)) {
 }
 $sql .= " ORDER BY $order";
 
-// Execute query
-$stmt = $conn->query($sql);
+// VULNERABLE - Using exec() which allows stacked queries
+$conn->exec($sql);
+
+// Now fetch the results
+$stmt = $conn->query("SELECT id, name, grade, gpa FROM students");
 $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 header('Content-Type: application/json');
