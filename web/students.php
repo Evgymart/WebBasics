@@ -8,24 +8,22 @@ $pass = 'password';
 
 $conn = new PDO("pgsql:host=$host;dbname=$db", $user, $pass);
 
-// Build SQL query
+// Build SQL query for injection (VULNERABLE)
 $sql = "SELECT id, name, grade, gpa FROM students";
 $where = [];
 $order = "name ASC";
 
-// Filter by grade
 if (!empty($_GET['grade'])) {
     $grade = intval($_GET['grade']);
     $where[] = "grade = $grade";
 }
 
-// VULNERABLE - No escaping, direct string interpolation
+// VULNERABLE - No escaping
 if (!empty($_GET['name'])) {
     $name = $_GET['name'];
     $where[] = "name LIKE '%$name%'";
 }
 
-// Sort
 if (!empty($_GET['sort'])) {
     switch ($_GET['sort']) {
         case 'name_asc': $order = "name ASC"; break;
@@ -37,17 +35,34 @@ if (!empty($_GET['sort'])) {
     }
 }
 
-// Apply conditions
 if (!empty($where)) {
     $sql .= " WHERE " . implode(" AND ", $where);
 }
 $sql .= " ORDER BY $order";
 
-// VULNERABLE - Using exec() which allows stacked queries
+// VULNERABLE - exec() allows stacked queries
 $conn->exec($sql);
 
-// Now fetch the results
-$stmt = $conn->query("SELECT id, name, grade, gpa FROM students");
+// Fetch results safely for display
+$displayWhere = [];
+if (!empty($_GET['name'])) {
+    $displayWhere[] = "name ILIKE :name";
+}
+if (!empty($_GET['grade'])) {
+    $displayWhere[] = "grade = :grade";
+}
+
+$displaySql = "SELECT id, name, grade, gpa FROM students";
+if (!empty($displayWhere)) {
+    $displaySql .= " WHERE " . implode(" AND ", $displayWhere);
+}
+$displaySql .= " ORDER BY $order";
+
+$stmt = $conn->prepare($displaySql);
+$params = [];
+if (!empty($_GET['name'])) $stmt->bindValue(':name', '%' . $_GET['name'] . '%');
+if (!empty($_GET['grade'])) $stmt->bindValue(':grade', intval($_GET['grade']));
+$stmt->execute();
 $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 header('Content-Type: application/json');
