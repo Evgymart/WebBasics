@@ -1,5 +1,4 @@
 <?php
-
 $host = 'postgres';
 $db   = 'database';
 $user = 'user';
@@ -18,7 +17,7 @@ if (!empty($_GET['grade'])) {
 
 if (!empty($_GET['name'])) {
     $name = $_GET['name'];
-    $where[] = "name LIKE '%$name%'";
+    $where[] = "name ILIKE '%$name%'";
 }
 
 if (!empty($_GET['sort'])) {
